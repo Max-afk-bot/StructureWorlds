@@ -1,0 +1,11 @@
+.legal-info-dialog { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; color: #eee8d8; background: #2b221a url('/assets/ui/dark_oak_planks.svg'); border: 3px solid #140e09; font-family: 'Pixelify Sans', sans-serif; }
+.legal-info-dialog::backdrop { background: #000b; }
+.legal-info-dialog header { position: sticky; top: -18px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; background: #2b221a; }
+.legal-info-dialog header button { flex-shrink: 0; }
+.legal-info-dialog h2 { margin: 0; font: 700 20px 'Silkscreen', sans-serif; overflow-wrap: anywhere; }
+.legal-info-dialog p { margin: 16px 0; font-size: 16px; line-height: 1.6; }
+.legal-info-dialog button { min-height: 44px; padding: 10px 14px; color: white; background: #3c8527; border: 2px solid #17350e; font: 700 14px 'Silkscreen', sans-serif; cursor: pointer; }
+.legal-info-dialog button:focus-visible { outline: 2px solid #ffe292; outline-offset: 2px; }
+.legal-info-dialog .legal-info-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.legal-info-dialog .legal-info-actions button { flex: 1; }
+#third-party-notices-content { margin-top: 18px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; font: 13px/1.6 monospace; }

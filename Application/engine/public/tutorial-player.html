@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>StructureWorld video player</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; background: #0d0a08; color: #fff; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const videoId = params.get('video');
+    if (/^[A-Za-z0-9_-]{11}$/.test(videoId || '')) {
+      const player = document.createElement('iframe');
+      const url = new URL('https://www.youtube.com/embed/' + videoId);
+      if (params.get('si')) url.searchParams.set('si', params.get('si'));
+      url.searchParams.set('playsinline', '1');
+      url.searchParams.set('rel', '0');
+      url.searchParams.set('origin', location.origin);
+      player.src = url.href;
+      player.title = 'StructureWorld tutorial video';
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      player.allowFullscreen = true;
+      document.body.append(player);
+    } else {
+      document.body.textContent = 'This tutorial video could not be loaded.';
+    }
+  </script>
+</body>
+</html>

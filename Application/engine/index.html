@@ -1,0 +1,1543 @@
+98<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>World Editor</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="age-startup-status" class="age-startup-status" hidden role="status">
+      <p id="age-startup-message">Loading your saved settings…</p>
+      <button id="age-startup-retry" type="button" hidden>Retry</button>
+    </div>
+    <dialog id="age-access-gate" class="age-access-gate" aria-labelledby="age-access-title" aria-describedby="age-access-status">
+      <div class="age-access-card">
+        <span class="age-access-mark">13+</span>
+        <h1 id="age-access-title">StructureWorld</h1>
+        <p>This app is for ages 13 and above. Only your age group is saved on this device.</p>
+        <form id="age-access-form">
+          <label for="age-access-input">Your age</label>
+          <input id="age-access-input" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" required />
+          <button type="submit">Continue</button>
+        </form>
+        <button id="age-access-native-btn" type="button" hidden>Enter your age</button>
+        <p id="age-access-status" role="status">Enter your age to continue.</p>
+      </div>
+    </dialog>
+    <div id="app" class="app-container">
+      <!-- Box 1: Header -->
+      <header class="ui-box header-box">
+        <!-- Grass Texture along top-ish area of header box -->
+        <div class="header-grass-trim"></div>
+
+        <button id="hamburger-btn" class="hamburger-btn" aria-label="Menu">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+        <h1 id="app-header-title" class="app-title">WORLD EDITOR</h1>
+        <button id="coin-store-btn" class="coin-counter" type="button" data-open-coin-store aria-label="10 coins. Open Coin Store" aria-haspopup="dialog" aria-controls="coin-store-modal">
+          <span class="coin-symbol" aria-hidden="true"></span>
+          <span class="coin-counter-copy"><span class="coin-counter-label">Coins</span><span class="coin-counter-value" data-coin-count>…</span></span>
+          <span class="coin-counter-plus" aria-hidden="true">+</span>
+        </button>
+      </header>
+
+      <!-- Box 2: Main Large Content Box -->
+      <main class="ui-box main-box">
+        
+        <!-- PAGE 1: Home View (Worlds) -->
+        <section id="view-home" class="page-view active">
+          <!-- Section Header: Worlds on left, Import button on right -->
+          <div class="section-header">
+            <h2 class="section-title">Worlds</h2>
+            <button id="import-btn" class="import-btn" type="button">
+              <span class="import-icon">+</span>
+              <span class="import-text">Import</span>
+            </button>
+          </div>
+
+          <div class="divider-line"></div>
+
+          <div class="worlds-list" id="worlds-list">
+            <!-- Group 1: Imported Worlds -->
+            <div class="worlds-group">
+              <div class="group-header">
+                <h3 class="group-title">Imported Worlds</h3>
+                <span class="group-subtitle">Imported via .mcworld or folder</span>
+              </div>
+
+              <div class="group-cards" id="imported-worlds-container">
+                <div class="empty-state-text">Empty</div>
+              </div>
+            </div>
+
+            <!-- Line Separating Groups -->
+            <div class="group-divider-line"></div>
+
+            <!-- Group 2: Minecraft Worlds (Detected from data folder via Shizuku) -->
+            <div class="worlds-group">
+              <div class="group-header">
+                <h3 class="group-title">Minecraft Worlds <span id="detected-count-badge" class="selected-count-badge" style="display: none;">0</span></h3>
+                <span class="group-subtitle">Detected from Minecraft data folder via Shizuku</span>
+              </div>
+
+              <div class="group-cards" id="detected-worlds-container">
+                <div class="empty-state-wrapper">
+                  <div class="empty-state-text">Empty</div>
+                  <button id="grant-access-btn" class="grant-access-btn" type="button">
+                    <span class="grant-btn-text">Give access to folder</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Selection Action Bar (appears during selection mode at bottom of central box) -->
+          <div id="selection-action-bar" class="selection-action-bar" style="display: none;">
+            <button id="delete-selected-btn" class="selection-btn delete-btn" type="button">
+              <span class="selection-btn-icon">🗑</span>
+              <span class="selection-btn-text">Delete</span>
+              <span id="selected-count-badge" class="selected-count-badge">0</span>
+            </button>
+            <button id="cancel-selection-btn" class="selection-btn cancel-btn" type="button">
+              <span class="selection-btn-icon">✕</span>
+              <span class="selection-btn-text">Cancel</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PAGE 2: Exported Structures View -->
+        <section id="view-structures" class="page-view" style="display: none;">
+          <div class="section-header">
+            <div class="structures-header-group">
+              <h2 class="section-title">Exported Structures</h2>
+              <span class="structures-subtitle">App Data Folder: structures/</span>
+            </div>
+          </div>
+
+          <div class="divider-line"></div>
+
+          <div id="structures-list-container" class="structures-list-container full-page-scroll">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Structure Multi-Selection Action Bar (appears on long press) -->
+          <div id="structure-selection-action-bar" class="selection-action-bar" style="display: none;">
+            <button id="delete-selected-structures-btn" class="selection-btn delete-btn" type="button">
+              <span class="selection-btn-icon">🗑</span>
+              <span class="selection-btn-text">Delete</span>
+              <span id="selected-structures-count-badge" class="selected-count-badge">0</span>
+            </button>
+            <button id="cancel-structure-selection-btn" class="selection-btn cancel-btn" type="button">
+              <span class="selection-btn-icon">✕</span>
+              <span class="selection-btn-text">Cancel</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PAGE 3: Settings View -->
+        <section id="view-settings" class="page-view" style="display: none;">
+          <div class="section-header">
+            <div class="structures-header-group">
+              <h2 class="section-title">Settings</h2>
+              <span class="structures-subtitle">App & 3D Explorer Configuration</span>
+            </div>
+          </div>
+
+          <div class="divider-line"></div>
+
+          <div class="settings-scroll-body full-page-scroll">
+            <div class="setting-item">
+              <div class="setting-item-label">Default Render Distance:</div>
+              <div class="setting-btn-group" id="app-render-distance-selector">
+                <button class="setting-choice-btn" data-dist="3" type="button">3 chunks</button>
+                <button class="setting-choice-btn" data-dist="4" type="button">4 chunks</button>
+                <button class="setting-choice-btn active" data-dist="5" type="button">5 chunks (Default)</button>
+                <button class="setting-choice-btn" data-dist="7" type="button">7 chunks</button>
+                <button class="setting-choice-btn" data-dist="10" type="button">10 chunks</button>
+                <button class="setting-choice-btn" data-dist="20" type="button">20 chunks</button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-item-label">Default Flight Speed:</div>
+              <div class="setting-btn-group" id="app-speed-selector">
+                <button class="setting-choice-btn active" data-speed="14" type="button">Normal</button>
+                <button class="setting-choice-btn" data-speed="20" type="button">Fast</button>
+                <button class="setting-choice-btn" data-speed="28" type="button">Turbo</button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-item-label">Field of View (FOV):</div>
+              <div class="setting-btn-group" id="app-fov-selector">
+                <button class="setting-choice-btn" data-fov="60" type="button">60°</button>
+                <button class="setting-choice-btn active" data-fov="70" type="button">70°</button>
+                <button class="setting-choice-btn" data-fov="85" type="button">85°</button>
+              </div>
+            </div>
+
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="app-toggle-coords-checkbox" type="checkbox" checked />
+                <span>Show Coordinates HUD in Game</span>
+              </label>
+            </div>
+
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="app-toggle-fps-checkbox" type="checkbox" checked />
+                <span>Show FPS Badge in Game</span>
+              </label>
+            </div>
+
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="app-toggle-fog-checkbox" type="checkbox" checked />
+                <span>Bedrock Horizon Fog (Smooth Distance Blend)</span>
+              </label>
+            </div>
+
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="app-toggle-fullbright-checkbox" type="checkbox" />
+                <span>Fullbright Shading (Bright Caves & Interiors)</span>
+              </label>
+            </div>
+
+            <!-- Minecraft Access Check Section -->
+            <div class="settings-section-divider"></div>
+            <div class="settings-section-title">Minecraft Access</div>
+            <div class="setting-access-card">
+              <div class="setting-access-status-row">
+                <span class="setting-access-icon">📁</span>
+                <div class="setting-access-info">
+                  <div class="setting-access-title">Minecraft Worlds Folder</div>
+                  <div id="settings-access-status-badge" class="access-status-badge need-perm">Permission Required</div>
+                </div>
+              </div>
+              <p id="settings-access-desc" class="setting-access-desc">Check if the app has access to detect and read Minecraft world folders.</p>
+              <div class="setting-access-actions">
+                <button id="check-worlds-access-btn" class="setting-check-btn" type="button">
+                  <span>🔍</span> Check Worlds Access
+                </button>
+                <button id="settings-grant-access-link-btn" class="setting-grant-btn" type="button">
+                  <span>📖</span> Grant Access Guide
+                </button>
+              </div>
+            </div>
+
+            <section id="advertising-privacy-section" hidden>
+              <div class="settings-section-divider"></div>
+              <div class="settings-section-title">Advertising Privacy</div>
+              <div class="setting-access-card">
+                <p id="ad-age-group-status" class="setting-access-title">Not selected — ads off</p>
+                <p class="setting-access-desc">Enter your age; only the age group is saved on this phone. No birth date is requested. Choosing Later keeps ads off. You must report an age of 13 or above to use StructureWorld. Skipping age entry keeps the app locked.</p>
+                <div class="setting-access-actions">
+                  <button id="choose-ad-age-group-btn" class="setting-check-btn" type="button">Change age</button>
+                  <button id="ad-privacy-options-btn" class="setting-grant-btn" type="button" hidden>Privacy choices</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Community & Join Discord Section -->
+            <div class="settings-section-divider"></div>
+            <div class="settings-section-title">Community & Support</div>
+            <a href="https://discord.gg/9Kr8Xqt2w" target="_blank" rel="noopener noreferrer" class="settings-discord-card" id="settings-join-discord-btn">
+              <div class="discord-card-content">
+                <img class="discord-logo-img" src="/assets/ui/discord_icon.svg" alt="Discord" />
+                <div class="discord-card-text">
+                  <div class="discord-card-title">Join Discord Server</div>
+                  <div class="discord-card-desc">Get support, report issues, and share .mcstructure files!</div>
+                </div>
+              </div>
+              <span class="discord-arrow">&rarr;</span>
+            </a>
+
+            <!-- Bottom Side Terms of Service & Privacy Policy -->
+            <div class="settings-legal-footer">
+              <button id="open-terms-privacy-btn" class="terms-privacy-link-btn" type="button">
+                📜 In-App Terms & Privacy
+              </button>
+              <button id="open-third-party-notices-btn" class="terms-privacy-link-btn" type="button">Third-party licences</button>
+              <div class="legal-external-links-row">
+                <a href="https://max-afk-bot.github.io/docs/privacy.html" target="_blank" rel="noopener noreferrer" class="legal-web-link">
+                  🛡️ Privacy Policy ↗
+                </a>
+                <a href="https://max-afk-bot.github.io/docs/terms.html" target="_blank" rel="noopener noreferrer" class="legal-web-link">
+                  📜 Terms of Service ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: Tutorials View -->
+        <section id="view-tutorials" class="page-view" style="display: none;">
+          <div class="section-header">
+            <div class="tutorials-header-group">
+              <h2 class="section-title">Tutorials</h2>
+              <span class="tutorials-subtitle">Video guides & instructions</span>
+            </div>
+          </div>
+
+          <div class="divider-line"></div>
+
+          <div class="tutorials-scroll-container full-page-scroll">
+            <div id="tutorial-full-guide" class="tutorial-video-box tutorial-full-guide">
+              <div class="video-box-header">
+                <span class="video-box-badge">FULL GUIDE</span>
+                <h4 class="video-box-title">Complete StructureWorld Walkthrough</h4>
+              </div>
+              <div class="video-embed-wrapper">
+                <iframe
+                  class="tutorial-iframe"
+                  data-video-id="RToThQjY-20"
+                  title="Complete StructureWorld Walkthrough"
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <p class="video-box-desc">Watch the complete guide to accessing worlds, importing them, exporting structures and loading your builds into another world.</p>
+            </div>
+
+            <!-- Video Box 1 -->
+            <div class="tutorial-video-box">
+              <div class="video-box-header">
+                <span class="video-box-badge">TUTORIAL 1</span>
+                <h4 class="video-box-title">How to Give StructureWorld Access to Your Minecraft Worlds</h4>
+              </div>
+              <div class="video-embed-wrapper">
+                <iframe
+                  class="tutorial-iframe"
+                  data-video-id="NhPtZwMNM4s"
+                  data-video-si="hLyRrN3feUIpeM_f"
+                  title="How to Give StructureWorld Access to Your Minecraft Worlds"
+                  frameborder="0"
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <p class="video-box-desc">
+                Complete walkthrough on setting up Shizuku using Wireless Debugging without root and granting folder access to detect Minecraft Bedrock worlds.
+              </p>
+            </div>
+
+            <!-- Video Box 2 -->
+            <div class="tutorial-video-box">
+              <div class="video-box-header">
+                <span class="video-box-badge">TUTORIAL 2</span>
+                <h4 class="video-box-title">How to Import Minecraft Bedrock Worlds into StructureWorld</h4>
+              </div>
+              <div class="video-embed-wrapper">
+                <iframe
+                  class="tutorial-iframe"
+                  data-video-id="BN47VDUGg1o"
+                  title="How to Import Minecraft Bedrock Worlds into StructureWorld"
+                  frameborder="0"
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <p class="video-box-desc">
+                Learn how to import a Minecraft Bedrock world using a .mcworld/.zip backup or a complete world folder.
+              </p>
+            </div>
+
+            <!-- Video Box 3 -->
+            <div class="tutorial-video-box">
+              <div class="video-box-header">
+                <span class="video-box-badge">TUTORIAL 3</span>
+                <h4 class="video-box-title">How to Select and Export Structures in StructureWorld</h4>
+              </div>
+              <div class="video-embed-wrapper">
+                <iframe
+                  class="tutorial-iframe"
+                  data-video-id="WGlXO_d8dsw"
+                  title="How to Select and Export Structures in StructureWorld"
+                  frameborder="0"
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <p class="video-box-desc">
+                Learn how to enter Editor Mode, place a virtual Structure Block, adjust its selection, and export a .mcstructure file.
+              </p>
+            </div>
+
+            <!-- Video Box 4 -->
+            <div class="tutorial-video-box">
+              <div class="video-box-header">
+                <span class="video-box-badge">TUTORIAL 4</span>
+                <h4 class="video-box-title">How to Load Your Structures into Another Minecraft Bedrock World</h4>
+              </div>
+              <div class="video-embed-wrapper">
+                <iframe
+                  class="tutorial-iframe"
+                  data-video-id="xaCJZVDtJlw"
+                  title="How to Load Your Structures into Another Minecraft Bedrock World"
+                  frameborder="0"
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <p class="video-box-desc">
+                Follow the guide to take an exported .mcstructure file and load its build into another Minecraft Bedrock world.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Box 3: Bottom Ad Banner Box -->
+      <footer class="ui-box ad-box">
+        <div class="ad-panel-header"><span class="ad-label">Advertisement</span><button class="ad-close-btn" type="button" data-dismiss-banner="menu" aria-label="Hide menu ads for this session" title="Hide menu ads for this session">×</button></div>
+        <div id="menu-banner-slot" class="native-banner-slot" aria-label="Advertisement"></div>
+      </footer>
+    </div>
+
+    <!-- Side Menu Drawer Backdrop Overlay -->
+    <div id="menu-backdrop" class="menu-backdrop"></div>
+
+    <!-- Side Menu Drawer -->
+    <aside id="side-menu" class="side-menu">
+      <div class="side-menu-header">
+        <div class="side-menu-title-wrapper">
+          <span class="side-menu-title">WORLD EDITOR</span>
+          <span class="side-menu-subtitle">Navigation</span>
+        </div>
+        <button id="close-menu-btn" class="close-menu-btn" aria-label="Close menu">&times;</button>
+      </div>
+
+      <div class="side-menu-divider"></div>
+
+      <nav class="side-menu-nav">
+        <!-- Leaf pixel transition trim hanging along top connecting line -->
+        <div class="leaf-transition-trim"></div>
+
+        <!-- Option 1: Home -->
+        <button class="menu-item active" data-view="home">
+          <span class="menu-item-icon">
+            <img class="menu-symbol-img" src="/assets/ui/clean_home_symbol.svg" alt="Home" />
+          </span>
+          <span class="menu-item-text">Home</span>
+        </button>
+
+        <!-- Option 2: Exported Structure -->
+        <button class="menu-item" data-view="exported-structures">
+          <span class="menu-item-icon font-symbol">🏛</span>
+          <span class="menu-item-text">Exported Structure</span>
+        </button>
+
+        <!-- Option 3: Setting -->
+        <button class="menu-item" data-view="settings">
+          <span class="menu-item-icon font-symbol">⚙</span>
+          <span class="menu-item-text">Setting</span>
+        </button>
+
+        <!-- Option 4: Tutorials -->
+        <button class="menu-item" data-view="tutorials">
+          <span class="menu-item-icon font-symbol">📖</span>
+          <span class="menu-item-text">Tutorials</span>
+        </button>
+      </nav>
+
+      <section id="drawer-ad-panel" class="drawer-ad-panel" aria-label="Advertisement" hidden>
+        <div class="ad-panel-header"><span class="ad-label">Advertisement</span><button class="ad-close-btn" type="button" data-dismiss-banner="menu" aria-label="Hide menu ads for this session" title="Hide menu ads for this session">×</button></div>
+        <div id="drawer-banner-slot" class="native-banner-slot" aria-label="Advertisement"></div>
+      </section>
+
+      <!-- Bottom divider line before footer -->
+      <div class="side-menu-divider"></div>
+
+      <div class="side-menu-footer">
+        <a id="discord-btn" class="discord-btn" href="https://discord.gg/9Kr8Xqt2w" target="_blank" rel="noopener noreferrer" aria-label="Join Discord">
+          <img class="discord-icon-img" src="/assets/ui/discord_icon.svg" alt="" />
+          <span>Join Discord</span>
+        </a>
+        <span class="menu-footer-text">v1.0.1<br />Bedrock Edition</span>
+      </div>
+    </aside>
+
+    <dialog id="coin-store-modal" class="coin-store-modal" aria-labelledby="coin-store-title" aria-describedby="coin-store-intro">
+      <header class="coin-store-header">
+        <button id="close-coin-store-btn" class="coin-store-back" type="button" aria-label="Back from Coin Store" autofocus><span aria-hidden="true">←</span><span>Back</span></button>
+        <div class="coin-store-heading">
+          <p class="coin-store-eyebrow">StructureWorld</p>
+          <h2 id="coin-store-title">Coin Store</h2>
+        </div>
+        <span class="coin-store-header-balance" aria-label="Coin balance"><span class="coin-symbol" aria-hidden="true"></span><span data-coin-count>…</span></span>
+      </header>
+      <div class="coin-store-scroll" tabindex="0" aria-label="Coin Store offers">
+        <div class="coin-store-content">
+        <section class="coin-wallet-panel" aria-label="Coin balance">
+          <span class="coin-symbol coin-symbol-large" aria-hidden="true"></span>
+          <div class="coin-wallet-copy">
+            <span class="coin-store-eyebrow">Your balance</span>
+            <p class="coin-wallet-total"><span data-coin-count>…</span> <span>coins</span></p>
+            <p id="coin-store-intro">10 welcome coins, given once.</p>
+          </div>
+          <span class="coin-gift-tag">Welcome gift</span>
+        </section>
+        <div class="coin-export-rate"><span>Build. Select. Export.</span><span><strong>5 coins</strong> / export</span></div>
+
+        <section class="coin-reward-section" aria-labelledby="coin-reward-heading">
+          <div class="coin-section-heading"><h3 id="coin-reward-heading">Get coins</h3></div>
+          <div class="coin-reward-card">
+            <div class="coin-reward-summary">
+              <span class="coin-ad-icon" aria-hidden="true">✦</span>
+              <div><h4>Watch ad to get 20 coins</h4></div>
+              <span class="coin-reward-amount">20<span>coins</span></span>
+            </div>
+            <button id="get-coins-btn" class="coin-reward-button" type="button" data-get-coins disabled aria-describedby="coin-claim-status">Watch ad to get 20 coins</button>
+            <p id="coin-claim-status" class="coin-store-hint" data-coin-status role="status">Opening coin storage…</p>
+          </div>
+        </section>
+
+        <section class="coin-paid-section" aria-labelledby="coin-paid-heading">
+          <div class="coin-section-heading"><h3 id="coin-paid-heading">Buy coins</h3><span class="coin-coming-tag">Coming soon</span></div>
+          <div class="coin-paid-card">
+            <span class="coin-paid-icon" aria-hidden="true"><span class="coin-symbol"></span></span>
+            <div><h4>Coin packs are on the way</h4><p>Get extra coins with a real-money purchase. Packs and prices will appear here when available.</p></div>
+          </div>
+        </section>
+        </div>
+      </div>
+      <footer class="coin-store-footer"><span aria-hidden="true">✦</span><p>Export: 5 coins. Watching ads is optional.</p></footer>
+    </dialog>
+
+    <dialog id="export-coin-menu" class="export-coin-menu" aria-labelledby="export-coin-title" aria-describedby="export-coin-status">
+      <header class="export-coin-header">
+        <h2 id="export-coin-title">Ready to export?</h2>
+        <button id="close-export-coin-menu-btn" class="export-coin-close" type="button" aria-label="Close export menu" autofocus>×</button>
+      </header>
+      <div class="export-coin-balance"><span class="coin-symbol" aria-hidden="true"></span><span>Your balance</span><strong id="export-coin-balance">…</strong><span>coins</span></div>
+      <section class="coin-reward-card" aria-label="Get coins">
+        <button id="export-get-coins-btn" class="coin-reward-button" type="button" data-get-coins disabled aria-describedby="export-coin-claim-status">Watch ad to get 20 coins</button>
+        <p id="export-coin-claim-status" class="coin-store-hint" data-coin-status role="status">Complete the ad to receive 20 coins total.</p>
+      </section>
+      <button id="confirm-coin-export-btn" class="coin-reward-button" type="button" disabled>Export — 5 coins</button>
+      <p id="export-coin-status" role="status">Opening coin storage…</p>
+    </dialog>
+
+    <dialog id="privacy-update-dialog" class="legal-info-dialog" aria-labelledby="privacy-update-title" aria-describedby="privacy-update-description">
+      <h2 id="privacy-update-title">Privacy information updated</h2>
+      <p id="privacy-update-description">The policy now explains advertising data, age groups, coins, storage and your data choices. Your Minecraft files continue to be processed on your device.</p>
+      <p>This notice does not change your advertising consent. You can manage privacy choices in Settings when available.</p>
+      <div class="legal-info-actions"><button id="privacy-update-review-btn" type="button">Read policy</button><button id="privacy-update-continue-btn" type="button" autofocus>Continue</button></div>
+    </dialog>
+    <dialog id="third-party-notices-dialog" class="legal-info-dialog" aria-labelledby="third-party-notices-title">
+      <header><h2 id="third-party-notices-title">Third-party licences</h2><button id="close-third-party-notices-btn" type="button" aria-label="Close licences" autofocus>Close</button></header>
+      <pre id="third-party-notices-content"></pre>
+    </dialog>
+
+    <!-- Import Modal Backdrop -->
+    <div id="import-modal-backdrop" class="modal-backdrop"></div>
+
+    <!-- Import Modal Box -->
+    <div id="import-modal" class="modal-box ui-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Import World</h3>
+        <button id="close-import-modal-btn" class="close-menu-btn" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <!-- State 1: Initial Prompt View -->
+      <div id="modal-view-initial" class="modal-body-state">
+        <div class="modal-icon-wrapper">
+          <img src="/assets/ui/grass_block.svg" alt="World icon" class="modal-icon" />
+        </div>
+
+        <p class="modal-instruction">Select your Minecraft world folder or archive:</p>
+
+        <!-- Drag & Drop Zone -->
+        <div id="modal-import-dropzone" class="modal-dropzone">
+          <span class="dropzone-icon">📥</span>
+          <span class="dropzone-text">Drag &amp; Drop World Folder or .mcworld here</span>
+          <span class="dropzone-subtext">or choose an option below</span>
+        </div>
+
+        <!-- Import Options List -->
+        <div class="import-options-container">
+          <!-- Option 1: Select World Folder (Desktop / Chrome / Direct Directory) -->
+          <button id="modal-import-folder-btn" class="modal-option-btn primary" type="button">
+            <span class="opt-icon">📁</span>
+            <div class="opt-text-col">
+              <span class="opt-title">Select World Folder</span>
+              <span class="opt-subtitle">Picks entire directory (uses folder picker)</span>
+            </div>
+          </button>
+
+          <!-- Option 2: Select .mcworld / .zip Archive -->
+          <button id="modal-import-archive-btn" class="modal-option-btn tertiary" type="button">
+            <span class="opt-icon">📦</span>
+            <div class="opt-text-col">
+              <span class="opt-title">Select .mcworld / .zip Archive</span>
+              <span class="opt-subtitle">Single compressed world archive</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Hidden File Inputs -->
+        <!-- 1. Folder Input (webkitdirectory) -->
+        <input type="file" id="world-folder-input" webkitdirectory directory multiple style="display: none;" />
+        <!-- 2. Archive Input (.mcworld, .zip) -->
+        <input type="file" id="world-file-input" accept=".mcworld,.zip,application/zip" style="display: none;" />
+      </div>
+
+      <!-- State 2: Loading View (Adding world... with progress bar) -->
+      <div id="modal-view-loading" class="modal-body-state" style="display: none;">
+        <div class="modal-icon-wrapper spinner-pulse">
+          <img src="/assets/ui/grass_block.svg" alt="World icon" class="modal-icon" />
+        </div>
+
+        <h4 class="modal-loading-title">Adding world...</h4>
+
+        <!-- Minecraft Style Progress Bar -->
+        <div class="progress-bar-container">
+          <div id="import-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="progress-meta">
+          <span id="import-progress-msg" class="progress-msg">Preparing verification...</span>
+          <span id="import-progress-percent" class="progress-percent">0%</span>
+        </div>
+
+        <div class="checking-levels-info">
+          <div class="level-badge active" id="badge-level-1">L1: Archive</div>
+          <div class="level-badge" id="badge-level-2">L2: Database</div>
+          <div class="level-badge" id="badge-level-3">L3: Deep Integrity</div>
+        </div>
+      </div>
+
+      <!-- State 3: Result View (Success or Wrong File) -->
+      <div id="modal-view-result" class="modal-body-state" style="display: none;">
+        <div id="result-icon-wrapper" class="modal-icon-wrapper">
+          <img id="result-icon" src="/assets/ui/grass_block.svg" alt="Result icon" class="modal-icon" />
+        </div>
+
+        <h4 id="result-title" class="modal-result-title">World added successfully!</h4>
+
+        <div id="result-card-preview" class="result-card-preview" style="display: none;">
+          <!-- Card preview of newly added world -->
+        </div>
+
+        <p id="result-desc" class="result-desc"></p>
+
+        <button id="modal-result-action-btn" class="modal-action-btn">
+          <span class="btn-text">Done</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Grant Access Tutorial Modal Backdrop -->
+    <div id="grant-modal-backdrop" class="modal-backdrop"></div>
+
+    <!-- Grant Access Tutorial Modal Box (Dirt Texture) -->
+    <div id="grant-access-modal" class="modal-box grant-modal-box">
+      <!-- View 1: Video Tutorial View -->
+      <div id="grant-view-video" class="grant-modal-view">
+        <div class="modal-header">
+          <h2 class="modal-title">Give access to folder</h2>
+          <button id="close-grant-modal-btn" class="close-menu-btn" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="modal-divider"></div>
+
+        <div class="grant-modal-body">
+          <p class="grant-modal-subtitle">Watch this tutorial video:</p>
+
+          <!-- Video Player Container (Online YouTube / Offline fallback) -->
+          <div class="tutorial-video-wrapper">
+            <div id="tutorial-online-player" class="tutorial-video-player">
+              <!-- Responsive YouTube Embed Container -->
+              <iframe
+                id="tutorial-iframe"
+                class="tutorial-iframe"
+                data-video-id="NhPtZwMNM4s"
+                data-video-si="hLyRrN3feUIpeM_f"
+                title="How to Give StructureWorld Access to Your Minecraft Worlds"
+                frameborder="0"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+              </iframe>
+            </div>
+
+            <!-- Offline notice shown when internet is unavailable -->
+            <div id="tutorial-offline-notice" class="tutorial-offline-notice" style="display: none;">
+              <div class="offline-icon">📡</div>
+              <div class="offline-title">No Internet Connection</div>
+              <div class="offline-desc">Video tutorial requires internet. Please read the offline guide below.</div>
+            </div>
+          </div>
+
+          <!-- Green Button: Offline Instructions -->
+          <button id="offline-instructions-btn" class="offline-instructions-btn">
+            <span class="btn-text">Offline Instructions</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- View 2: Offline Instructions Step-by-Step View -->
+      <div id="grant-view-instructions" class="grant-modal-view" style="display: none;">
+        <div class="modal-header instructions-header">
+          <button id="back-to-video-btn" class="back-to-video-btn" type="button">
+            <span class="back-arrow">&larr;</span> Back to Video
+          </button>
+          <button id="close-instructions-btn" class="close-menu-btn" aria-label="Close" type="button">&times;</button>
+        </div>
+
+        <div class="modal-divider"></div>
+
+        <div class="instructions-scrollable-body">
+          <!-- Step 1 -->
+          <div class="step-card">
+            <div class="step-header-row">
+              <span class="step-badge">STEP 1</span>
+              <span class="step-title">Install Apps</span>
+            </div>
+            <p class="step-text">
+              Install <strong>Shizuku</strong> app and <span class="step-optional">(optional but recommended)</span>: install <strong>ZArchiver</strong> file manager app.
+            </p>
+            <div class="step-actions-row">
+              <a href="https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api" target="_blank" rel="noopener noreferrer" class="green-step-btn" id="install-shizuku-btn">
+                <span class="btn-text">Install Shizuku</span>
+              </a>
+              <a href="https://play.google.com/store/apps/details?id=ru.zdevs.zarchiver" target="_blank" rel="noopener noreferrer" class="green-step-btn" id="install-zarchiver-btn">
+                <span class="btn-text">Install ZArchiver</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card">
+            <div class="step-header-row">
+              <span class="step-badge">STEP 2</span>
+              <span class="step-title">Open Shizuku</span>
+            </div>
+            <p class="step-text">
+              Open <strong>Shizuku</strong>.
+            </p>
+            <p class="step-text">
+              In non-rooted phone can start it with <strong>Wireless Debugging</strong>.
+            </p>
+            <p class="step-subtext">
+              You can check and instructions on Shizuku app.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card">
+            <div class="step-header-row">
+              <span class="step-badge">STEP 3</span>
+              <span class="step-title">Connect & Access</span>
+            </div>
+            <p class="step-text">
+              After Shizuku process, click on below button:
+            </p>
+            <button id="shizuku-grant-access-btn" class="shizuku-action-btn" type="button">
+              <span class="btn-text">Grant Access</span>
+            </button>
+
+            <!-- Error Banner (shown if not connected) -->
+            <div id="shizuku-not-connected-msg" class="shizuku-status-msg error" style="display: none;">
+              <span class="status-icon">⚠️</span>
+              <div class="status-details">
+                <div class="status-heading">Not Connected Error</div>
+                <div class="status-sub">Shizuku service is not running. Please start Shizuku first via Wireless Debugging, then click Grant Access again.</div>
+              </div>
+            </div>
+
+            <!-- Loading & Adding Worlds Progress (shown if connected) -->
+            <div id="shizuku-loading-container" class="shizuku-loading-container" style="display: none;">
+              <div class="modal-loading-title">
+                <span class="spinner-pixel">⏳</span> Adding worlds...
+              </div>
+              <div class="progress-bar-container">
+                <div id="shizuku-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+              <div id="shizuku-progress-msg" class="progress-msg">Connecting to Shizuku...</div>
+            </div>
+
+            <!-- Shizuku Connection Status Indicator -->
+            <div class="shizuku-status-badge-row">
+              <span class="shizuku-status-label">Shizuku Status:</span>
+              <span id="shizuku-connection-status" class="shizuku-status-val disconnected">Not Connected</span>
+            </div>
+          </div>
+
+          <!-- Note Box -->
+          <div class="instruction-note-box">
+            <div class="note-title-line">
+              <span class="note-tag">NOTE</span>
+              <span class="note-heading">Watch tutorial for better help (highly recommended)</span>
+            </div>
+            <p class="note-body">If you get any problem, join my discord, I'll help you.</p>
+            <div class="note-actions-row">
+              <a href="https://discord.gg/9Kr8Xqt2w" target="_blank" rel="noopener noreferrer" class="discord-help-btn">
+                <img class="discord-icon-tiny" src="/assets/ui/discord_icon.svg" alt="Discord" />
+                <span>Join My Discord</span>
+              </a>
+              <button id="note-watch-video-btn" class="note-video-link-btn" type="button">
+                <span>🎥 Watch Tutorial Video</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- World Detail Modal ("small box" shown when clicking any world) -->
+    <div id="world-detail-backdrop" class="modal-backdrop"></div>
+    <div id="world-detail-modal" class="world-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-world-name">
+      <div class="world-detail-content">
+        <button id="close-world-detail-btn" class="close-menu-btn world-detail-close-btn" aria-label="Close" type="button">&times;</button>
+
+        <!-- Top Row: Image at left side, World Name & Folder Name at right side -->
+        <div class="world-detail-header-row">
+          <div class="world-detail-thumb-box">
+            <img id="detail-world-thumb" class="detail-world-thumb" src="/assets/ui/grass_block.svg" alt="World Thumbnail" />
+          </div>
+          <div class="world-detail-info">
+            <div id="detail-world-name" class="detail-world-name">World Name</div>
+            <div class="detail-folder-row">
+              <span class="detail-folder-label">Folder:</span>
+              <span id="detail-world-folder" class="detail-world-folder">com.mojang/...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-modal-divider"></div>
+
+        <!-- Bottom Side: [Enter in world] option -->
+        <div class="world-detail-actions">
+          <button id="enter-world-btn" class="enter-world-btn" type="button">
+            <span class="btn-text">Enter in world</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- White Page Terms of Service & Privacy Policy Modal -->
+    <div id="legal-doc-backdrop" class="modal-backdrop"></div>
+    <div id="legal-doc-modal" class="legal-doc-modal" role="dialog" aria-modal="true" aria-labelledby="legal-doc-title">
+      <div class="legal-doc-container">
+        <!-- Header with clean title and close cross button -->
+        <div class="legal-doc-header">
+          <div class="legal-header-titles">
+            <h2 id="legal-doc-title" class="legal-doc-title">Terms of Service & Privacy Policy</h2>
+            <div class="legal-doc-subtitle">Last updated: 3 December 2026 • World Editor for Minecraft Bedrock</div>
+          </div>
+          <button id="close-legal-doc-btn" class="legal-close-cross-btn" aria-label="Close" type="button">&times;</button>
+        </div>
+
+        <!-- Clean White Scrollable Content Body -->
+        <div class="legal-doc-body">
+          <div class="legal-online-badge-row">
+            <a href="https://max-afk-bot.github.io/docs/privacy.html" target="_blank" rel="noopener noreferrer" class="online-legal-pill">
+              🌐 View Live Privacy Policy ↗
+            </a>
+            <a href="https://max-afk-bot.github.io/docs/terms.html" target="_blank" rel="noopener noreferrer" class="online-legal-pill">
+              🌐 View Live Terms of Service ↗
+            </a>
+          </div>
+
+          <div class="legal-section">
+            <h3 class="legal-heading">1. Introduction & Developer Ownership</h3>
+            <p class="legal-text">
+              Welcome to <strong>StructureWorld</strong>. Developed and solely owned by <strong>Manish aka Max</strong>. By accessing or using this application, you agree to be bound by these Terms of Service and Privacy Policy. StructureWorld provides tools to view Minecraft Bedrock world files, navigate chunk data in 3D, and export custom areas as Bedrock <code>.mcstructure</code> files.
+            </p>
+          </div>
+
+          <div class="legal-section">
+            <h3 class="legal-heading">2. Privacy & Local Data Handling</h3>
+            <p class="legal-text">
+              Your privacy is paramount. StructureWorld operates with a <strong>strictly local-first data architecture</strong>:
+            </p>
+            <ul class="legal-list">
+              <li><strong>Local Storage Only:</strong> All world files (<code>.mcworld</code>), chunk data, and exported structures (<code>.mcstructure</code>) are processed and saved solely on your local device (in your Downloads folder and local app data storage).</li>
+              <li><strong>No World Uploads:</strong> StructureWorld does not send Minecraft world files, structure contents or world coordinates to its advertising service.</li>
+              <li><strong>Offline Operation:</strong> The 3D engine and file processing run offline. Each new export costs 5 coins. Repeatable 10-coin free claims work offline; optional rewarded ads need network access.</li>
+              <li><strong>File Permissions:</strong> World files and folders are opened through Android's system pickers. Android 8 and 9 require storage-write permission to save downloads; newer versions use MediaStore. Photo-library and all-files-access permissions are not requested.</li>
+            </ul>
+          </div>
+
+          <div class="legal-section">
+            <h3 class="legal-heading">3. Advertising & Third-Party Services</h3>
+            <p class="legal-text">
+              StructureWorld uses Google AdMob for banners in the menu footer, side drawer, wide pause menus and export-success panel, plus optional rewarded ads in Coin Store. Google’s SDK may collect and share IP addresses, device or account identifiers, ad interactions and diagnostic information for advertising, analytics and fraud prevention. Structure files are not supplied as advertising data. Importing and viewing work offline. A device wallet starts with 10 coins once; each new saved export costs 5. Failed exports with no saved result refund the reservation. The Watch ad and get coins button saves 10 coins first, then opens an available permitted ad directly. If loading is needed, that request waits up to 30 seconds while the menu remains open and the app stays in the foreground. Offline or unavailable ads leave the first 10 coins saved. Closing or backgrounding cancels a pending ad request. Only an SDK-earned event adds the 10-coin bonus; loading or closing an ad alone gives no bonus. Paid packs are Coming soon.
+            </p>
+            <p class="legal-text">
+              Entry requires a self-reported age of 13+. Age entry is converted to a group saved on the device; the entered number and birth date are not stored. Under-13, Later/skipped and unknown choices cannot enter or request ads. Saved eligible groups enter without another age prompt; startup waits for the saved settings, and failed first reads stay blocked with Retry. Coin balances, saved reward receipts (including their promised amounts) and pending export identifiers stay on the device and are not account-synced; clearing data or reinstalling may reset or remove them. Coins cannot be transferred or withdrawn as cash. Teenagers receive restricted advertising settings. Google’s consent flow is used where required; Settings provides age-group controls and a Privacy choices button when required. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s Privacy Policy</a> and <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure" target="_blank" rel="noopener noreferrer">SDK data disclosures</a>.
+            </p>
+          </div>
+
+          <div class="legal-section">
+            <h3 class="legal-heading">Data retention &amp; your choices</h3>
+            <p class="legal-text">Imported world copies and saved structures remain in app storage until you delete them or clear app data. Coins, recovery records, the age group and preferences remain until app data is cleared or the app is uninstalled, subject to Android backup settings. Source Minecraft worlds and exported files in Downloads remain until you remove them separately. Clearing app data can permanently remove unsynced records and the local wallet.</p>
+            <p class="legal-text">Use the app's deletion tools, age settings, available Privacy choices and Android's storage/advertising-ID controls to manage your data. Depending on your location, rights may include access, correction, deletion, objection and withdrawal of consent. Google controls its own processing and retention; see <a href="https://policies.google.com/technologies/retention" target="_blank" rel="noopener noreferrer">Google's retention policy</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacy controls</a>. Material policy changes trigger a dismissible update notice with a link to read the policy; this is separate from advertising consent.</p>
+            <p class="legal-text">Visible tutorial players connect to YouTube, which may process IP addresses, device/browser details, cookies or identifiers and playback interactions under Google's policies. Hidden players are unloaded. Advertising consent does not grant consent for every external service.</p>
+          </div>
+
+          <div class="legal-section">
+            <h3 class="legal-heading">4. Proprietary Code Rights</h3>
+            <p class="legal-text">
+              StructureWorld code is proprietary software owned by Developer Manish aka Max. All rights reserved, subject to applicable law. Third-party libraries, fonts and other content remain under their respective owners and licences; these terms do not remove those permissions. Read their complete notices under Settings → Third-party licences.
+            </p>
+          </div>
+
+          <div class="legal-section">
+            <h3 class="legal-heading">5. Intellectual Property & Minecraft Disclaimer</h3>
+            <p class="legal-text">
+              <strong>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</strong>
+            </p>
+            <p class="legal-text">
+              Minecraft, Minecraft Bedrock, <code>.mcstructure</code>, Mojang, and related trademarks, assets, and copyrights belong to Mojang Synergies AB and Microsoft Corporation. StructureWorld is an independent community utility created for game enthusiasts.
+            </p>
+          </div>
+
+          <div class="legal-section">
+            <h3 class="legal-heading">6. Contact & Issue Resolution</h3>
+            <p class="legal-text">
+              If you experience any issue, dispute, or question related to StructureWorld, its code, or these terms, please contact me directly.
+            </p>
+            <p class="legal-text">
+              <strong>Developer:</strong> Manish aka Max
+            </p>
+          </div>
+        </div>
+
+        <!-- Footer with Close button -->
+        <div class="legal-doc-footer">
+          <button id="legal-footer-close-btn" class="legal-action-close-btn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- StructureWorld 3D Game Viewport -->
+    <div id="game-container" class="game-container" style="display: none;">
+      <!-- WebGL Canvas for Three.js -->
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Game Loading Screen with "StructureWorld" Title and Loading Bar -->
+      <div id="game-loading-screen" class="game-loading-screen">
+        <div class="game-loading-dirt-bg"></div>
+        <div class="game-loading-content">
+          <div class="game-title-banner">
+            <h1 class="structure-world-title">StructureWorld</h1>
+            <div class="structure-world-subtitle">Minecraft Bedrock 3D Engine</div>
+          </div>
+
+          <div class="game-progress-wrapper">
+            <div class="game-progress-bar">
+              <div id="game-loading-progress-fill" class="game-progress-fill" style="width: 0%;"></div>
+            </div>
+            <div id="game-loading-status-text" class="game-loading-status">Initializing StructureWorld...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-Game HUD & Controls Overlay -->
+      <div id="game-hud-overlay" class="game-hud-overlay" style="display: none;">
+        <!-- Top Middle: Menu Button, Coordinates, Mode Badge & FPS -->
+        <div class="game-top-bar">
+          <div class="game-coords-badge" id="game-coords-badge">
+            <span class="coord-item">X: <span id="player-coord-x">0</span></span>
+            <span class="coord-item">Y: <span id="player-coord-y">70</span></span>
+            <span class="coord-item">Z: <span id="player-coord-z">0</span></span>
+            <span class="coord-item chunk-badge">Chunk: <span id="player-chunk-id">0, 0</span></span>
+          </div>
+
+          <!-- Menu Button at Top Middle Side -->
+          <div class="game-top-middle-group">
+            <button id="game-menu-btn" class="game-menu-btn" type="button" aria-label="Menu">
+              <span class="btn-icon">☰</span>
+              <span class="btn-text">Menu</span>
+            </button>
+            <button id="game-mode-badge" class="game-mode-badge preview" type="button" aria-label="Toggle Mode" title="Tap to switch between Preview and Export mode">PREVIEW MODE</button>
+          </div>
+
+          <div class="hud-top-right-group">
+            <button class="coin-counter coin-counter-game" type="button" data-open-coin-store aria-label="10 coins. Open Coin Store" aria-haspopup="dialog" aria-controls="coin-store-modal"><span class="coin-symbol" aria-hidden="true"></span><span class="coin-counter-value" data-coin-count>…</span><span class="coin-counter-plus" aria-hidden="true">+</span></button>
+            <div class="hud-telemetry-row">
+            <div class="game-cache-badge" id="game-cache-badge" title="Multi-Tier Fast Cache Active">
+              <span class="cache-icon">⚡</span> <span id="game-cache-val">Fast Cache</span>
+            </div>
+            <div class="game-fps-badge" id="game-fps-badge">
+              <span id="game-fps-val">60</span> FPS
+            </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crosshair in Center -->
+        <div class="game-crosshair">+</div>
+
+        <!-- Editor Mode 2-Slot Hotbar HUD (Centered at bottom in Editor Mode) -->
+        <div id="editor-hotbar" class="editor-hotbar" style="display: none;">
+          <div class="hotbar-slot active" id="hotbar-slot-hand" data-slot="hand" title="Empty Hand (Explore Mode)">
+            <div class="hotbar-slot-inner">
+              <span class="hotbar-slot-icon"></span>
+              <span class="hotbar-slot-key">1</span>
+            </div>
+          </div>
+          <div class="hotbar-slot" id="hotbar-slot-structure" data-slot="structure_block" title="Structure Block (Tap to Place, Hold to Break)">
+            <div class="hotbar-slot-inner">
+              <span class="hotbar-slot-icon">
+                <svg class="sb-hotbar-svg" viewBox="0 0 32 32" width="30" height="30">
+                  <rect x="2" y="2" width="28" height="28" fill="#2d3037" stroke="#16181c" stroke-width="2" rx="2" />
+                  <rect x="4" y="4" width="24" height="24" fill="#383d47" />
+                  <rect x="4" y="4" width="3" height="3" fill="#606775" />
+                  <rect x="25" y="4" width="3" height="3" fill="#606775" />
+                  <rect x="4" y="25" width="3" height="3" fill="#606775" />
+                  <rect x="25" y="25" width="3" height="3" fill="#606775" />
+                  <rect x="7" y="7" width="18" height="18" fill="#1b1c21" stroke="#252830" stroke-width="1" />
+                  <polygon points="16,9 23,13 23,19 16,23 9,19 9,13" fill="none" stroke="#00f0ff" stroke-width="1.8" stroke-linejoin="round" />
+                  <line x1="16" y1="16" x2="16" y2="23" stroke="#00f0ff" stroke-width="1.8" />
+                  <line x1="16" y1="16" x2="9" y2="13" stroke="#00f0ff" stroke-width="1.8" />
+                  <line x1="16" y1="16" x2="23" y2="13" stroke="#00f0ff" stroke-width="1.8" />
+                  <rect x="15" y="15" width="2" height="2" fill="#ffffff" />
+                </svg>
+              </span>
+              <span class="hotbar-slot-key">2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Structure Preview Quick Toolbar (Visible in Structure Preview Mode) -->
+        <div id="structure-preview-toolbar" class="structure-preview-toolbar" style="display: none;">
+          <button id="recenter-preview-btn" class="preview-recenter-btn" type="button">
+            <span>🎯</span> Re-Center View
+          </button>
+        </div>
+
+        <!-- Touch Controls Bar -->
+        <div class="game-touch-controls">
+          <!-- Left Side: 4-Directional D-Pad (Dirt Textured with Opacity) -->
+          <div class="dpad-container" id="dpad-container">
+            <button id="dpad-up" class="dpad-btn dpad-up" type="button" aria-label="Forward">▲</button>
+            <div class="dpad-middle-row">
+              <button id="dpad-left" class="dpad-btn dpad-left" type="button" aria-label="Left">◀</button>
+              <div class="dpad-center"></div>
+              <button id="dpad-right" class="dpad-btn dpad-right" type="button" aria-label="Right">▶</button>
+            </div>
+            <button id="dpad-down" class="dpad-btn dpad-down" type="button" aria-label="Backward">▼</button>
+          </div>
+
+          <!-- Right Side: Up and Down Buttons (Dirt Textured with Opacity) -->
+          <div class="vertical-controls-container" id="vertical-controls-container">
+            <button id="action-up" class="vert-btn vert-up" type="button" aria-label="Fly Up">▲</button>
+            <button id="action-down" class="vert-btn vert-down" type="button" aria-label="Fly Down">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-Game Pause / Menu Modal -->
+      <div id="game-pause-menu" class="game-pause-menu" style="display: none;">
+        <div class="game-pause-card">
+          <div class="pause-header">
+            <h2 class="pause-title">StructureWorld Menu</h2>
+            <button id="pause-close-btn" class="close-menu-btn" type="button">&times;</button>
+          </div>
+          <div class="modal-divider"></div>
+
+          <div class="pause-menu-body">
+            <div class="pause-details">
+              <div class="pause-info-row">
+                <span class="info-label">Active World:</span>
+                <span id="pause-world-name" class="info-val">My World</span>
+              </div>
+              <div class="pause-info-row">
+                <span class="info-label">Current Mode:</span>
+                <span id="pause-mode-val" class="info-val mode-val">Preview Mode</span>
+              </div>
+              <div class="pause-info-row">
+                <span class="info-label">Render Distance:</span>
+                <span id="pause-render-dist-val" class="info-val">5x5 Chunks</span>
+              </div>
+              <div class="pause-info-row">
+                <span class="info-label">Position:</span>
+                <span id="pause-coords-val" class="info-val">0, 70, 0</span>
+              </div>
+              <div class="pause-info-row">
+                <span class="info-label">Engine Cache:</span>
+                <span id="pause-cache-val" class="info-val" style="color: #55ff55;">Active (Chunk Data &amp; Mesh Pool)</span>
+              </div>
+            </div>
+
+            <div class="pause-actions">
+              <!-- Mode Switching Button: Preview Mode <=> Export Mode -->
+              <button id="toggle-game-mode-btn" class="pause-action-btn mode-switch" type="button">
+                <span id="toggle-mode-btn-text">📦 Switch to Export Mode</span>
+              </button>
+
+              <!-- Settings Button -->
+              <button id="open-game-settings-btn" class="pause-action-btn settings" type="button">
+                <span>⚙ Settings</span>
+              </button>
+
+              <!-- Resume Button -->
+              <button id="resume-game-btn" class="pause-action-btn primary" type="button">
+                <span class="btn-text">Resume Game</span>
+              </button>
+
+              <!-- Exit Button -->
+              <button id="exit-game-btn" class="pause-action-btn danger" type="button">
+                <span class="btn-text">Exit to World List</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <aside id="pause-ad-panel" class="pause-ad-panel" aria-label="Advertisement" hidden>
+          <div class="ad-panel-header"><span class="ad-label">Advertisement</span><button class="ad-close-btn" type="button" data-dismiss-banner="menu" aria-label="Hide menu ads for this session" title="Hide menu ads for this session">×</button></div>
+          <div id="pause-banner-slot" class="native-banner-slot" aria-label="Advertisement"></div>
+        </aside>
+      </div>
+
+      <!-- In-Game Settings Modal -->
+      <div id="game-settings-menu" class="game-pause-menu" style="display: none;">
+        <div class="game-pause-card settings-card">
+          <div class="pause-header">
+            <h2 class="pause-title">Settings</h2>
+            <button id="settings-close-btn" class="close-menu-btn" type="button">&times;</button>
+          </div>
+          <div class="modal-divider"></div>
+
+          <div class="settings-scroll-body">
+            <!-- Render Distance Option -->
+            <div class="setting-item">
+              <div class="setting-item-label">Render Distance:</div>
+              <div class="setting-btn-group" id="render-distance-selector">
+                <button class="setting-choice-btn" data-dist="3" type="button">3 chunks</button>
+                <button class="setting-choice-btn" data-dist="4" type="button">4 chunks</button>
+                <button class="setting-choice-btn active" data-dist="5" type="button">5 chunks (Default)</button>
+                <button class="setting-choice-btn" data-dist="7" type="button">7 chunks</button>
+                <button class="setting-choice-btn" data-dist="10" type="button">10 chunks</button>
+                <button class="setting-choice-btn" data-dist="20" type="button">20 chunks</button>
+              </div>
+            </div>
+
+            <!-- Movement Speed Option -->
+            <div class="setting-item">
+              <div class="setting-item-label">Movement Speed:</div>
+              <div class="setting-btn-group" id="speed-selector">
+                <button class="setting-choice-btn active" data-speed="14" type="button">Normal</button>
+                <button class="setting-choice-btn" data-speed="20" type="button">Fast</button>
+                <button class="setting-choice-btn" data-speed="28" type="button">Turbo</button>
+              </div>
+            </div>
+
+            <!-- FOV Option -->
+            <div class="setting-item">
+              <div class="setting-item-label">Field of View (FOV):</div>
+              <div class="setting-btn-group" id="fov-selector">
+                <button class="setting-choice-btn" data-fov="60" type="button">60°</button>
+                <button class="setting-choice-btn active" data-fov="70" type="button">70°</button>
+                <button class="setting-choice-btn" data-fov="85" type="button">85°</button>
+              </div>
+            </div>
+
+            <!-- Invert Look Y Toggle -->
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="toggle-invert-y-checkbox" type="checkbox" />
+                <span>Invert Look (Y-Axis)</span>
+              </label>
+            </div>
+
+            <!-- Coordinates Toggle -->
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="toggle-coords-checkbox" type="checkbox" checked />
+                <span>Show Coordinates HUD</span>
+              </label>
+            </div>
+
+            <!-- FPS Toggle -->
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="toggle-fps-checkbox" type="checkbox" checked />
+                <span>Show FPS Badge</span>
+              </label>
+            </div>
+
+            <!-- Fog Toggle -->
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="toggle-fog-checkbox" type="checkbox" checked />
+                <span>Bedrock Horizon Fog</span>
+              </label>
+            </div>
+
+            <!-- Fullbright Toggle -->
+            <div class="setting-item checkbox-item">
+              <label class="setting-checkbox-label">
+                <input id="toggle-fullbright-checkbox" type="checkbox" />
+                <span>Fullbright (Bright Caves & Interiors)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pause-actions">
+            <button id="back-from-settings-btn" class="pause-action-btn primary" type="button">
+              <span class="btn-text">Back to Menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Process & Result Modal -->
+      <div id="export-result-modal" class="game-pause-menu" style="display: none;">
+        <div class="game-pause-card export-result-card">
+          <!-- Loading View -->
+          <div id="export-loading-view" class="export-modal-state">
+            <h2 class="pause-title">Exporting Structure...</h2>
+            <div class="modal-divider"></div>
+            <div class="game-progress-wrapper" style="margin-top: 14px;">
+              <div class="game-progress-bar">
+                <div id="export-progress-fill" class="game-progress-fill" style="width: 25%;"></div>
+              </div>
+              <div id="export-progress-status" class="game-loading-status">Encoding Bedrock .mcstructure...</div>
+            </div>
+          </div>
+
+          <!-- Success View -->
+          <div id="export-success-view" class="export-modal-state" style="display: none;">
+            <div class="export-result-details">
+            <div class="success-header-row">
+              <span class="success-icon">✓</span>
+              <h2 class="pause-title success">Saved .mcstructure</h2>
+            </div>
+            <div class="modal-divider"></div>
+
+            <div class="export-success-desc">
+              Your structure was created. Storage results are shown below:
+            </div>
+
+            <div class="export-destination-card">
+              <div class="dest-item">
+                <span class="dest-icon">📥</span>
+                <div class="dest-text">
+                  <div class="dest-name">Download Folder</div>
+                  <div id="dest-file-name-1" class="dest-path">Downloads/mystructure.mcstructure</div>
+                </div>
+              </div>
+              <div class="dest-item">
+                <span class="dest-icon">📁</span>
+                <div class="dest-text">
+                  <div class="dest-name">App Data Folder (Structures)</div>
+                  <div id="dest-file-name-2" class="dest-path">data/structures/mystructure.mcstructure</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="export-stats-row">
+              <div class="stat-pill">Blocks: <span id="export-stat-blocks">1,240</span></div>
+              <div class="stat-pill">Size: <span id="export-stat-size">14 KB</span></div>
+              <div class="stat-pill">Box: <span id="export-stat-box">16×16×16</span></div>
+              <div class="stat-pill">Palette: <span id="export-stat-palette">28 Types</span></div>
+            </div>
+
+            <div class="palette-preservation-banner">
+              <span class="banner-icon">🛡️</span>
+              <span>Block IDs and states preserved. Chest contents, sign text and entities are not exported.</span>
+            </div>
+
+            <div class="pause-actions" style="margin-top: 14px;">
+              <button id="close-export-result-btn" class="pause-action-btn primary" type="button">
+                <span class="btn-text">Done</span>
+              </button>
+            </div>
+            </div>
+            <aside class="export-ad-panel" aria-label="Advertisement">
+              <div class="ad-panel-header"><span class="ad-label">Advertisement</span><button class="ad-close-btn" type="button" data-dismiss-banner="export" aria-label="Hide this export advertisement" title="Hide this export advertisement">×</button></div>
+              <div id="export-banner-slot" class="native-banner-slot" aria-label="Advertisement"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authentic Minecraft Bedrock Structure Block Modal -->
+      <div id="structure-block-modal" class="game-pause-menu structure-block-overlay" style="display: none;">
+        <div class="structure-block-dialog">
+          <!-- Bedrock Dialog Header -->
+          <div class="sb-header">
+            <div class="sb-title-wrap">
+              <span class="sb-icon">📦</span>
+              <h2 class="sb-title">Structure Block</h2>
+            </div>
+            <button id="close-structure-block-btn" class="close-menu-btn" type="button" aria-label="Close dialog">&times;</button>
+          </div>
+
+          <div class="sb-body">
+            <!-- Left Column: Interactive 3D Miniature Model Viewport -->
+            <div class="sb-preview-column">
+              <div class="sb-viewport-wrapper">
+                <canvas id="structure-block-preview-canvas" class="sb-preview-canvas"></canvas>
+                <div class="sb-viewport-overlay-top">
+                  <span id="sb-preview-chunk-tag" class="sb-viewport-tag">Chunk [0, 0]</span>
+                  <span id="sb-preview-blocks-tag" class="sb-viewport-tag green">0 blocks</span>
+                </div>
+                <div class="sb-viewport-overlay-bottom">
+                  <span class="sb-viewport-hint">Drag 3D Model to Rotate</span>
+                  <button id="sb-preview-reset-cam-btn" class="sb-viewport-cam-btn" type="button">🔄 Reset</button>
+                </div>
+              </div>
+              <div class="sb-stats-panel">
+                <div class="sb-stat-item">
+                  <span class="sb-stat-label">Dimensions:</span>
+                  <span id="sb-stat-dim-val" class="sb-stat-value">16 × 16 × 16</span>
+                </div>
+                <div class="sb-stat-item">
+                  <span class="sb-stat-label">Palette Types:</span>
+                  <span id="sb-stat-palette-val" class="sb-stat-value">0 types</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Bedrock Structure Block Settings & Chunking Controls -->
+            <div class="sb-settings-column">
+              <!-- Mode: Save Header (Save Mode Only) -->
+              <div class="sb-mode-save-header">
+                <div class="sb-mode-save-badge">
+                  <span class="sb-mode-save-icon">💾</span>
+                  <span class="sb-mode-save-text">MODE: SAVE</span>
+                </div>
+                <div class="sb-mode-save-desc">Export Minecraft Bedrock .mcstructure</div>
+              </div>
+
+              <div class="sb-controls-scroll">
+                <!-- Structure Name -->
+                <div class="sb-control-group">
+                  <label class="sb-label" for="export-name-input">Structure Name:</label>
+                  <input id="export-name-input" class="sb-text-input" type="text" value="mystructure_1" maxlength="32" placeholder="e.g. house_1" />
+                  <div id="export-name-error" class="sb-name-error-text" style="display: none;"></div>
+                </div>
+
+                <!-- Chunk Extraction Tools -->
+                <div class="sb-control-group sb-chunk-tools">
+                  <div class="sb-group-title">Chunking & Area Tools:</div>
+                  <div class="sb-btn-row">
+                    <button id="sb-snap-player-chunk-btn" class="sb-action-btn secondary" type="button">
+                      <span>⚡ Snap Player's Chunk</span>
+                    </button>
+                    <button id="sb-auto-detect-height-btn" class="sb-action-btn secondary" type="button">
+                      <span>🏔️ Auto-Fit Height</span>
+                    </button>
+                  </div>
+                  <div class="sb-chunk-coords-row">
+                    <div class="sb-stepper-box">
+                      <span class="sb-stepper-title">Chunk X</span>
+                      <div class="sb-stepper-inner">
+                        <button id="sb-chunk-x-sub" class="sb-step-btn" type="button">-</button>
+                        <input id="sb-chunk-x-input" class="sb-step-input" type="number" value="0" />
+                        <button id="sb-chunk-x-add" class="sb-step-btn" type="button">+</button>
+                      </div>
+                    </div>
+                    <div class="sb-stepper-box">
+                      <span class="sb-stepper-title">Chunk Z</span>
+                      <div class="sb-stepper-inner">
+                        <button id="sb-chunk-z-sub" class="sb-step-btn" type="button">-</button>
+                        <input id="sb-chunk-z-input" class="sb-step-input" type="number" value="0" />
+                        <button id="sb-chunk-z-add" class="sb-step-btn" type="button">+</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sb-chunk-presets">
+                    <button class="sb-chunk-span-btn active" data-span="1" type="button">1×1 Chunk (16×16)</button>
+                    <button class="sb-chunk-span-btn" data-span="2" type="button">2×2 Chunks (32×32)</button>
+                    <button class="sb-chunk-span-btn" data-span="3" type="button">3×3 Chunks (48×48)</button>
+                  </div>
+                </div>
+
+                <!-- Relative Position (Offset) -->
+                <div class="sb-control-group">
+                  <div class="sb-group-title">Relative Position (Offset):</div>
+                  <div class="sb-coords-3d">
+                    <div class="sb-coord-item">
+                      <span class="sb-axis-tag red">X</span>
+                      <input id="sb-offset-x" class="sb-coord-input" type="number" value="0" />
+                      <div class="sb-vertical-steppers">
+                        <button type="button" class="sb-mini-step-btn" data-target="sb-offset-x" data-dir="1" title="Increase Offset X">+</button>
+                        <button type="button" class="sb-mini-step-btn" data-target="sb-offset-x" data-dir="-1" title="Decrease Offset X">-</button>
+                      </div>
+                    </div>
+                    <div class="sb-coord-item">
+                      <span class="sb-axis-tag green">Y</span>
+                      <input id="sb-offset-y" class="sb-coord-input" type="number" value="0" />
+                      <div class="sb-vertical-steppers">
+                        <button type="button" class="sb-mini-step-btn" data-target="sb-offset-y" data-dir="1" title="Increase Offset Y">+</button>
+                        <button type="button" class="sb-mini-step-btn" data-target="sb-offset-y" data-dir="-1" title="Decrease Offset Y">-</button>
+                      </div>
+                    </div>
+                    <div class="sb-coord-item">
+                      <span class="sb-axis-tag blue">Z</span>
+                      <input id="sb-offset-z" class="sb-coord-input" type="number" value="0" />
+                      <div class="sb-vertical-steppers">
+                        <button type="button" class="sb-mini-step-btn" data-target="sb-offset-z" data-dir="1" title="Increase Offset Z">+</button>
+                        <button type="button" class="sb-mini-step-btn" data-target="sb-offset-z" data-dir="-1" title="Decrease Offset Z">-</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Structure Size (X, Y, Z) -->
+                <div class="sb-control-group">
+                  <div class="sb-group-title">Structure Size:</div>
+                  <div class="sb-coords-3d">
+                    <div class="sb-coord-item">
+                      <span class="sb-axis-tag red">X</span>
+                      <input id="stepper-x-val" class="sb-coord-input" type="number" min="1" max="64" value="16" />
+                      <div class="sb-vertical-steppers">
+                        <button type="button" class="sb-mini-step-btn" data-target="stepper-x-val" data-dir="1" title="Increase Size X">+</button>
+                        <button type="button" class="sb-mini-step-btn" data-target="stepper-x-val" data-dir="-1" title="Decrease Size X">-</button>
+                      </div>
+                    </div>
+                    <div class="sb-coord-item">
+                      <span class="sb-axis-tag green">Y</span>
+                      <input id="stepper-y-val" class="sb-coord-input" type="number" min="1" max="64" value="16" />
+                      <div class="sb-vertical-steppers">
+                        <button type="button" class="sb-mini-step-btn" data-target="stepper-y-val" data-dir="1" title="Increase Size Y">+</button>
+                        <button type="button" class="sb-mini-step-btn" data-target="stepper-y-val" data-dir="-1" title="Decrease Size Y">-</button>
+                      </div>
+                    </div>
+                    <div class="sb-coord-item">
+                      <span class="sb-axis-tag blue">Z</span>
+                      <input id="stepper-z-val" class="sb-coord-input" type="number" min="1" max="64" value="16" />
+                      <div class="sb-vertical-steppers">
+                        <button type="button" class="sb-mini-step-btn" data-target="stepper-z-val" data-dir="1" title="Increase Size Z">+</button>
+                        <button type="button" class="sb-mini-step-btn" data-target="stepper-z-val" data-dir="-1" title="Decrease Size Z">-</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bedrock Options Toggles -->
+                <div class="sb-control-group sb-toggles-group">
+                  <label class="sb-toggle-label">
+                    <input id="sb-toggle-entities" type="checkbox" checked />
+                    <span>Entities are not exported</span>
+                  </label>
+                  <label class="sb-toggle-label">
+                    <input id="sb-toggle-bounding-box" type="checkbox" checked />
+                    <span>Show Bounding Box</span>
+                  </label>
+                  <label class="sb-toggle-label">
+                    <input id="toggle-layer1-checkbox" type="checkbox" checked />
+                    <span>Include Bedrock Layer 1 (Waterlogged)</span>
+                  </label>
+                  <label class="sb-toggle-label">
+                    <input id="toggle-include-air-checkbox" type="checkbox" />
+                    <span>Include Air in Palette</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Footer Buttons -->
+              <div class="sb-footer">
+                <button id="do-export-structure-btn" class="sb-action-btn primary" type="button">
+                  <span class="btn-icon">📦</span>
+                  <span class="btn-text">Save / Export .mcstructure</span>
+                </button>
+                <button id="sb-close-dialog-btn" class="sb-action-btn tertiary" type="button">
+                  <span class="btn-text">Close</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minecraft Style Toast Notification Popup (Advancement Banner Style) -->
+    <div id="mc-toast-container" class="mc-toast-container" aria-live="polite">
+      <div id="mc-toast" class="mc-toast">
+        <div class="mc-toast-icon-box">
+          <span id="mc-toast-icon" class="mc-toast-icon">✨</span>
+        </div>
+        <div class="mc-toast-content">
+          <div id="mc-toast-title" class="mc-toast-title">StructureWorld</div>
+          <div id="mc-toast-desc" class="mc-toast-desc">Notification message</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minecraft Style Confirmation Dialog Modal -->
+    <div id="mc-confirm-backdrop" class="modal-backdrop"></div>
+    <div id="mc-confirm-modal" class="modal-box mc-confirm-modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="mc-confirm-title" class="modal-title">Confirm Action</h2>
+        <button id="mc-confirm-close-btn" class="close-menu-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-divider"></div>
+      <div class="mc-confirm-body">
+        <div class="mc-confirm-icon-wrap">
+          <span id="mc-confirm-icon" class="mc-confirm-icon">⚠️</span>
+        </div>
+        <p id="mc-confirm-message" class="mc-confirm-message">Are you sure you want to proceed?</p>
+      </div>
+      <div class="mc-confirm-actions">
+        <button id="mc-confirm-cancel-btn" class="selection-btn cancel-btn" type="button">
+          <span class="selection-btn-icon">✕</span> Cancel
+        </button>
+        <button id="mc-confirm-ok-btn" class="selection-btn delete-btn" type="button">
+          <span class="selection-btn-icon">✓</span> Confirm
+        </button>
+      </div>
+    </div>
+
+    <!-- One-Time First Launch Support & Community Dialog Modal -->
+    <div id="first-launch-support-backdrop" class="modal-backdrop"></div>
+    <div id="first-launch-support-modal" class="modal-box first-launch-support-modal" role="dialog" aria-modal="true" aria-labelledby="first-launch-support-title">
+      <div class="modal-header">
+        <div class="welcome-header-title-wrap">
+          <span class="welcome-header-icon">💬</span>
+          <h2 id="first-launch-support-title" class="modal-title">Support & Community</h2>
+        </div>
+        <button id="first-launch-close-btn" class="close-menu-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-divider"></div>
+      <div class="first-launch-body">
+        <div class="first-launch-discord-banner">
+          <img class="first-launch-discord-icon" src="/assets/ui/discord_icon.svg" alt="Discord" />
+          <div class="first-launch-discord-info">
+            <span class="discord-server-badge">OFFICIAL DISCORD</span>
+            <span class="discord-server-title">Join StructureWorld Community</span>
+          </div>
+        </div>
+        <div class="first-launch-desc-card">
+          <p class="first-launch-desc-text">
+            For support, reporting issues, or asking questions, join our <strong>Discord</strong> server! You will get help there easily on any topic directly from Developer Manish aka Max and the community.
+          </p>
+          <span class="first-launch-subtext">💡 You can also access Discord anytime from the top header or Settings.</span>
+        </div>
+      </div>
+      <div class="first-launch-actions">
+        <button id="first-launch-dismiss-btn" class="selection-btn cancel-btn" type="button">
+          <span class="selection-btn-icon">✓</span> Got It
+        </button>
+        <a id="first-launch-discord-link-btn" class="first-launch-join-btn" href="https://discord.gg/9Kr8Xqt2w" target="_blank" rel="noopener noreferrer">
+          <img class="first-launch-btn-icon" src="/assets/ui/discord_icon.svg" alt="" />
+          <span>Join Discord</span>
+        </a>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

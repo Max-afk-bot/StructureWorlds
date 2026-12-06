@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" shape-rendering="crispEdges">
+  <!-- Chimney on roof -->
+  <rect x="15" y="4" width="3" height="6" fill="#e2e4ea" />
+  
+  <!-- Pitched Roof with eaves/overhang -->
+  <polygon points="12,3 2,12 5,12 12,5.5 19,12 22,12" fill="#e2e4ea" />
+  
+  <!-- House Walls -->
+  <rect x="5" y="12" width="14" height="9" fill="#e2e4ea" />
+  
+  <!-- Doorway Cutout (contrast cutout) -->
+  <rect x="10" y="14" width="4" height="7" fill="#1f2022" />
+</svg>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StructureWorld · Original 32</title>
+  <meta name="description" content="Explore the original 32-pixel block-art replacement for StructureWorld.">
+</head>
+<body>
+  <header class="lab-header">
+    <a class="brand" href="./block-lab.html"><span class="brand-cube" aria-hidden="true">▧</span><span>STRUCTUREWORLD<small>ORIGINAL 32 · ART PREVIEW</small></span></a>
+    <nav aria-label="Preview views"><button id="world-tab" class="active" aria-pressed="true">Explore world</button><button id="gallery-tab" aria-pressed="false">Block gallery <span id="catalog-count"></span></button></nav>
+    <span class="pack-label">Original 32 · 32×32 artwork</span>
+  </header>
+  <main>
+    <section id="world-view" aria-label="Interactive preview world">
+      <div id="world-viewport"><canvas id="world-canvas" aria-label="Preview world. Drag to look and use WASD to move."></canvas>
+        <div class="world-title"><p class="eyebrow">A WALK THROUGH THE NEW ARTWORK</p><h1>A little world.<br>A fresh start.</h1><p>Stone, timber, foliage, glass and water—together.</p></div>
+        <div id="world-loading" role="status">Building the preview scene…</div>
+        <div class="crosshair" aria-hidden="true">+</div>
+        <div class="world-footer"><div class="controls-hint"><strong>Drag to look</strong><span>W A S D to move · Space / Shift to rise / descend</span></div><output id="world-status" aria-live="off"></output></div>
+        <div class="touch-controls" aria-label="Movement controls"><div><button id="move-forward" aria-label="Move forward">↑</button><div><button id="move-left" aria-label="Move left">←</button><button id="move-back" aria-label="Move back">↓</button><button id="move-right" aria-label="Move right">→</button></div></div><div><button id="move-up" aria-label="Rise">＋</button><button id="move-down" aria-label="Descend">−</button></div></div>
+      </div>
+      <div class="world-toolbar"><div class="scene-presets" aria-label="Scene viewpoints"><button data-viewpoint="overview" class="selected">Overview</button><button data-viewpoint="walk">Ground view</button><button data-viewpoint="cabin">Cabin</button><button data-viewpoint="pond">Pond & garden</button><button data-viewpoint="materials">Materials</button><button data-viewpoint="quality">Details</button><button data-viewpoint="redstone">Redstone states</button></div><button id="world-ao" aria-pressed="true">Corner shading: on</button></div>
+      <div class="world-note"><span class="status-dot"></span><p><strong>Original 32×32 artwork.</strong> This is a hand-built preview scene, separate from imported worlds. The app uses this artwork too.</p><button id="open-gallery">See every block →</button></div>
+    </section>
+    <section id="gallery-view" hidden aria-label="Complete block gallery">
+      <div class="gallery-heading"><div><p class="eyebrow">THE COMPLETE CATALOG</p><h1>Every block, in view.</h1><p>Browse the official catalog. Select a block to rotate it and inspect its states.</p></div><div class="catalog-badge"><strong id="gallery-total"></strong><span>catalog IDs · sample <b id="catalog-version"></b></span></div></div>
+      <div class="gallery-controls"><label class="search-label"><span aria-hidden="true">⌕</span><input id="block-search" type="search" placeholder="Search grass, chest, copper…" aria-label="Search block IDs"></label><label>Material<select id="family-filter"><option value="">All materials</option></select></label><label>Shape<select id="shape-filter"><option value="">All shapes</option></select></label><button id="clear-filters">Reset</button></div>
+      <div class="results-bar"><p id="gallery-results" role="status"></p><p>32×32 · original patterns · sample states</p></div>
+      <div id="block-grid" class="block-grid"></div>
+      <div class="pagination"><button id="previous-page">← Previous</button><output id="page-number"></output><button id="next-page">Next →</button></div>
+      <p class="coverage-note">Catalog coverage means every listed ID has an appearance assignment. Models use original approximations; it does not mean every state, animation or block entity matches Minecraft. Unknown/custom blocks have a marked fallback.</p>
+    </section>
+  </main>
+  <footer class="lab-footer"><span>STRUCTUREWORLD · ORIGINAL 32</span><p>Independent artwork. Minecraft names identify imported blocks. No Mojang texture images or model files are included.</p><a id="catalog-source" target="_blank" rel="noopener noreferrer">Catalog source ↗</a></footer>
+  <dialog id="block-inspector" aria-labelledby="inspector-title"><div class="inspector-header"><div><p class="eyebrow">BLOCK INSPECTOR</p><h2 id="inspector-title"></h2></div><button id="close-inspector" aria-label="Close block inspector">✕</button></div><div class="inspector-body"><div><canvas id="inspector-canvas" width="380" height="380" aria-label="Block preview. Drag to rotate."></canvas><p class="inspector-hint">Drag to rotate · isolated block</p></div><div><p id="inspector-details"></p><div id="block-states"></div><h3>Face textures</h3><div id="face-textures"></div><p class="small-note">State values come from the catalog. Some states affect gameplay or block entities and have no visual effect here. Neighbors are absent in this isolated preview.</p></div></div></dialog>
+  <script type="module" src="/src/preview/main.js"></script>
+</body></html>

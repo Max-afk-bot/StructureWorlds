@@ -1,0 +1,34 @@
+html:not([data-age-access="allowed"]) #app { visibility: hidden; }
+.age-startup-status { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; gap: 20px; padding: 24px; text-align: center; background: #171918 url('/assets/ui/cobbled_deepslate.svg') repeat; color: #d6ddcf; font: 14px 'Pixelify Sans', sans-serif; }
+.age-startup-status[hidden] { display: none; }
+.age-startup-status button { min-height: 48px; padding: 10px 24px; color: white; background: #3c8527; border: 2px solid #17350e; font: 20px 'Silkscreen', sans-serif; }
+.age-startup-status button[hidden] { display: none; }
+.age-access-gate {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: #171918 url('/assets/ui/cobbled_deepslate.svg') repeat;
+  color: #eee;
+  font-family: 'Pixelify Sans', sans-serif;
+  overflow-y: auto;
+}
+.age-access-gate:not([open]) { display: none; }
+.age-access-gate::backdrop { background: #141416; }
+.age-access-card { width: 420px; max-width: 100%; max-height: 100%; overflow-y: auto; padding: 24px; background: #292b27; border: 3px solid #111510; box-shadow: inset 0 3px #536143, 0 5px #0c100b; }
+.age-access-mark { display: inline-block; margin-bottom: 15px; padding: 7px 12px; color: #cfe5b5; background: #314c25; border: 2px solid #65914c; font-family: 'Silkscreen', sans-serif; font-size: 26px; }
+.age-access-card h1 { margin: 0 0 12px; font-family: 'Silkscreen', sans-serif; font-size: 30px; color: #fff; }
+.age-access-card p { font-size: 12px; line-height: 1.9; color: #c0c6b9; }
+.age-access-card label { display: block; margin: 18px 0 8px; font-family: 'Silkscreen', sans-serif; font-size: 17px; }
+.age-access-card input { width: 100%; min-height: 50px; padding: 10px 12px; background: #141613; border: 2px solid #64705a; border-radius: 0; color: #fff; font-family: 'Pixelify Sans', sans-serif; font-size: 18px; user-select: text; }
+.age-access-card button { width: 100%; min-height: 48px; margin-top: 16px; padding: 10px; background: #3c8527; border: 2px solid #17350e; box-shadow: inset 0 2px #72a852, 0 3px #101d0c; color: #fff; font-family: 'Silkscreen', sans-serif; font-size: 20px; cursor: pointer; }
+.age-access-card [hidden] { display: none; }
+#age-access-status { margin-top: 14px; color: #f1db9c; }

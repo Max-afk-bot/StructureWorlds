@@ -1,0 +1,20 @@
+.export-coin-menu {
+  box-sizing: border-box; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  margin: auto; padding: 18px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  color: #f5eedc; background: #30281f url('/assets/ui/dark_oak_planks.svg') repeat;
+  border: 3px solid #17120c; box-shadow: inset 0 0 0 2px #806344, 0 5px 0 #100e0b;
+  font-family: 'Pixelify Sans', sans-serif;
+}
+.export-coin-menu::backdrop { background: #000b; }
+.export-coin-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.export-coin-header h2 { margin: 0; font: 26px 'Silkscreen', sans-serif; color: #ffe292; }
+.export-coin-close { flex: 0 0 44px; height: 44px; color: white; background: #3d342a; border: 2px solid #17120c; font-size: 28px; cursor: pointer; }
+.export-coin-balance { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 16px 0; padding: 12px; background: #171712; border: 2px solid #705a32; }
+#export-coin-balance { color: #ffe292; font: 28px 'Silkscreen', sans-serif; overflow-wrap: anywhere; }
+.export-coin-menu .coin-reward-card { padding: 12px; }
+.export-coin-menu .coin-store-hint { min-height: 0; margin: 8px 0 0; line-height: 1.5; }
+.export-coin-menu .coin-reward-button { min-height: 46px; font-size: 18px; }
+#confirm-coin-export-btn { margin-top: 14px; }
+#export-coin-status { margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: #ded4bc; }
+.export-coin-menu button:focus-visible { outline: 2px solid #ffe292; outline-offset: 2px; }
+.export-coin-menu button:disabled { opacity: .55; cursor: default; }

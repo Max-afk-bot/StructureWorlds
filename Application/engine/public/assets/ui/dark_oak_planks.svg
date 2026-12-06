@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="64" height="64" shape-rendering="crispEdges">
+  <!-- Dark Oak Wood Base -->
+  <rect width="16" height="16" fill="#302217"/>
+
+  <!-- Plank 1 (y=0..3) -->
+  <rect x="0" y="0" width="16" height="1" fill="#443222"/>
+  <rect x="2" y="1" width="3" height="1" fill="#4d3927"/>
+  <rect x="10" y="1" width="4" height="1" fill="#4d3927"/>
+  <rect x="0" y="3" width="16" height="1" fill="#20160d"/>
+  <!-- Nail / Knot -->
+  <rect x="14" y="1" width="1" height="1" fill="#1b120a"/>
+
+  <!-- Plank 2 (y=4..7) -->
+  <rect x="0" y="4" width="16" height="1" fill="#443222"/>
+  <rect x="5" y="5" width="5" height="1" fill="#4d3927"/>
+  <rect x="1" y="6" width="3" height="1" fill="#251a11"/>
+  <rect x="0" y="7" width="16" height="1" fill="#20160d"/>
+  <rect x="2" y="5" width="1" height="1" fill="#1b120a"/>
+
+  <!-- Plank 3 (y=8..11) -->
+  <rect x="0" y="8" width="16" height="1" fill="#443222"/>
+  <rect x="8" y="9" width="4" height="1" fill="#4d3927"/>
+  <rect x="1" y="10" width="4" height="1" fill="#4d3927"/>
+  <rect x="0" y="11" width="16" height="1" fill="#20160d"/>
+  <rect x="13" y="9" width="1" height="1" fill="#1b120a"/>
+
+  <!-- Plank 4 (y=12..15) -->
+  <rect x="0" y="12" width="16" height="1" fill="#443222"/>
+  <rect x="3" y="13" width="6" height="1" fill="#4d3927"/>
+  <rect x="11" y="14" width="3" height="1" fill="#251a11"/>
+  <rect x="0" y="15" width="16" height="1" fill="#20160d"/>
+</svg>
